@@ -1,0 +1,32 @@
+name: Next.js WebSocket CI
+
+# Main branch-la code push panumbodhu idhu automatic-ah run aagum
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. GitHub repo code-ah runner-la edukkum
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Node.js setup pannum
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # 3. Packages install pannum
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Next.js production build check pannum
+      - name: Build Next.js app
+        run: npm run build
