@@ -18,6 +18,18 @@ export default function WhatsAppClonePage() {
     const [unreadCounts, setUnreadCounts] = useState({});
 
     const [input, setInput] = useState("");
+
+    const [isMobile, setIsMobile] = useState(false);
+    const [showMobileChat, setShowMobileChat] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768);
+        checkMobile();
+        window.addEventListener("resize", checkMobile);
+        return () => window.removeEventListener("resize", checkMobile);
+    }, []);
+
+
     const ws = useRef(null);
     const activeChatRef = useRef("group");
     const messagesEndRef = useRef(null);
@@ -126,6 +138,12 @@ export default function WhatsAppClonePage() {
         setPasswordInput("");
     };
 
+    const openChat = (chatId) => {
+        setActiveChat(chatId);
+        if (isMobile) setShowMobileChat(true);
+    };
+
+
     if (!token) {
         return (
             <div style={styles.loginWrapper}>
@@ -185,156 +203,184 @@ export default function WhatsAppClonePage() {
     };
 
     return (
-        <div style={styles.appBg}>
-            <div style={styles.waWindow}>
-                <div style={styles.sidebar}>
-                    <div style={styles.sidebarHeader}>
-                        <div style={styles.myProfile}>
-                            <div style={styles.myAvatar}>{currentUser.charAt(0).toUpperCase()}</div>
+        <div style={{ ...styles.appBg, padding: isMobile ? "0px" : "12px" }}>
+            <div style={{
+                ...styles.waWindow,
+                height: isMobile ? "100dvh" : "92vh",
+                borderRadius: isMobile ? "0px" : "12px",
+            }}>
+                {(!isMobile || !showMobileChat) && (
+                    <div style={{
+                        ...styles.sidebar,
+                        width: isMobile ? "100%" : "320px",
+                    }}>
+                        <div style={styles.sidebarHeader}>
+                            <div style={styles.myProfile}>
+                                <div style={styles.myAvatar}>{currentUser.charAt(0).toUpperCase()}</div>
+                                <div>
+                                    <div style={styles.myName}>{currentUser}</div>
+                                    <div style={styles.myStatus}>● Online</div>
+                                </div>
+                            </div>
+                            <button onClick={handleLogout} style={styles.logoutBtn}>Logout</button>
+                        </div>
+
+                        <div style={styles.sectionTitle}>CHATS</div>
+
+                        <div
+                            onClick={() => openChat("group")}
+                            style={{
+                                ...styles.chatItem,
+                                backgroundColor: activeChat === "group" ? "#E9EDEF" : "#FFFFFF",
+                            }}
+                        >
+                            <div style={{ ...styles.chatAvatar, backgroundColor: "#00A884" }}>👥</div>
+                            <div style={styles.chatMeta}>
+                                <div style={styles.chatTopRow}>
+                                    <span style={styles.chatName}>Team Group</span>
+                                    {unreadCounts["group"] > 0 && (
+                                        <span style={styles.unreadBadge}>{unreadCounts["group"]}</span>
+                                    )}
+                                </div>
+                                <div style={styles.chatPreview}>{getLastMessagePreview("group")}</div>
+                            </div>
+                        </div>
+
+                        {contacts.map((user) => {
+                            const isOnline = onlineList.includes(user);
+                            return (
+                                <div
+                                    key={user}
+                                    onClick={() => openChat(user)}
+                                    style={{
+                                        ...styles.chatItem,
+                                        backgroundColor: activeChat === user ? "#E9EDEF" : "#FFFFFF",
+                                    }}
+                                >
+                                    <div style={styles.avatarWrapper}>
+                                        <div style={{ ...styles.chatAvatar, backgroundColor: "#54656F" }}>
+                                            {user.charAt(0).toUpperCase()}
+                                        </div>
+                                        <span
+                                            style={{
+                                                ...styles.statusDot,
+                                                backgroundColor: isOnline ? "#25D366" : "#9CA3AF",
+                                            }}
+                                        />
+                                    </div>
+                                    <div style={styles.chatMeta}>
+                                        <div style={styles.chatTopRow}>
+                                            <span style={styles.chatName}>{user}</span>
+                                            {unreadCounts[user] > 0 && (
+                                                <span style={styles.unreadBadge}>{unreadCounts[user]}</span>
+                                            )}
+                                        </div>
+                                        <div style={styles.chatPreview}>{getLastMessagePreview(user)}</div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+
+                {(!isMobile || showMobileChat) && (
+                    <div style={{ ...styles.chatArea, width: "100%" }}>
+                        <div style={styles.mainHeader}>
+                            {isMobile && (
+                                <button
+                                    onClick={() => setShowMobileChat(false)}
+                                    style={{
+                                        background: "none",
+                                        border: "none",
+                                        fontSize: "20px",
+                                        cursor: "pointer",
+                                        padding: "0 6px 0 0",
+                                        color: "#008069",
+                                        fontWeight: "bold",
+                                    }}
+                                >
+                                    ←
+                                </button>
+                            )}
+                            <div style={{ ...styles.chatAvatar, backgroundColor: activeChat === "group" ? "#00A884" : "#54656F" }}>
+                                {activeChat === "group" ? "👥" : activeChat.charAt(0).toUpperCase()}
+                            </div>
                             <div>
-                                <div style={styles.myName}>{currentUser}</div>
-                                <div style={styles.myStatus}>● Online</div>
-                            </div>
-                        </div>
-                        <button onClick={handleLogout} style={styles.logoutBtn}>Logout</button>
-                    </div>
-
-                    <div style={styles.sectionTitle}>CHATS</div>
-
-                    <div
-                        onClick={() => setActiveChat("group")}
-                        style={{
-                            ...styles.chatItem,
-                            backgroundColor: activeChat === "group" ? "#E9EDEF" : "#FFFFFF",
-                        }}
-                    >
-                        <div style={{ ...styles.chatAvatar, backgroundColor: "#00A884" }}>👥</div>
-                        <div style={styles.chatMeta}>
-                            <div style={styles.chatTopRow}>
-                                <span style={styles.chatName}>Team Group</span>
-                                {unreadCounts["group"] > 0 && (
-                                    <span style={styles.unreadBadge}>{unreadCounts["group"]}</span>
-                                )}
-                            </div>
-                            <div style={styles.chatPreview}>{getLastMessagePreview("group")}</div>
-                        </div>
-                    </div>
-
-                    {contacts.map((user) => {
-                        const isOnline = onlineList.includes(user);
-                        return (
-                            <div
-                                key={user}
-                                onClick={() => setActiveChat(user)}
-                                style={{
-                                    ...styles.chatItem,
-                                    backgroundColor: activeChat === user ? "#E9EDEF" : "#FFFFFF",
-                                }}
-                            >
-                                <div style={styles.avatarWrapper}>
-                                    <div style={{ ...styles.chatAvatar, backgroundColor: "#54656F" }}>
-                                        {user.charAt(0).toUpperCase()}
-                                    </div>
-                                    <span
-                                        style={{
-                                            ...styles.statusDot,
-                                            backgroundColor: isOnline ? "#25D366" : "#9CA3AF",
-                                        }}
-                                    />
+                                <div style={styles.mainChatTitle}>
+                                    {activeChat === "group" ? "Team Group" : activeChat}
                                 </div>
-                                <div style={styles.chatMeta}>
-                                    <div style={styles.chatTopRow}>
-                                        <span style={styles.chatName}>{user}</span>
-                                        {unreadCounts[user] > 0 && (
-                                            <span style={styles.unreadBadge}>{unreadCounts[user]}</span>
-                                        )}
-                                    </div>
-                                    <div style={styles.chatPreview}>{getLastMessagePreview(user)}</div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-
-                <div style={styles.chatArea}>
-                    <div style={styles.mainHeader}>
-                        <div style={{ ...styles.chatAvatar, backgroundColor: activeChat === "group" ? "#00A884" : "#54656F" }}>
-                            {activeChat === "group" ? "👥" : activeChat.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                            <div style={styles.mainChatTitle}>
-                                {activeChat === "group" ? "Team Group" : activeChat}
-                            </div>
-                            <div style={styles.mainChatSub}>
-                                {activeChat === "group"
-                                    ? `Members: ${allUsers.join(", ")} (${onlineList.length} online)`
-                                    : isContactOnline
-                                        ? "🟢 Online"
-                                        : "⚪ Offline"}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div style={styles.messagesContainer}>
-                        {currentMessages.length === 0 ? (
-                            <div style={styles.emptyChat}>
-                                <div style={styles.emptyPill}>
+                                <div style={styles.mainChatSub}>
                                     {activeChat === "group"
-                                        ? "👋 Welcome to Team Group! Messages sent here reach Priya, Arun & Divya."
-                                        : `🔒 Messages with ${activeChat} are private.`}
+                                        ? `Members: ${allUsers.join(", ")} (${onlineList.length} online)`
+                                        : isContactOnline
+                                            ? "🟢 Online"
+                                            : "⚪ Offline"}
                                 </div>
                             </div>
-                        ) : (
-                            currentMessages.map((msg, idx) => {
-                                if (msg.type === "system") {
+                        </div>
+
+
+                        <div style={styles.messagesContainer}>
+                            {currentMessages.length === 0 ? (
+                                <div style={styles.emptyChat}>
+                                    <div style={styles.emptyPill}>
+                                        {activeChat === "group"
+                                            ? "👋 Welcome to Team Group! Messages sent here reach Priya, Arun & Divya."
+                                            : `🔒 Messages with ${activeChat} are private.`}
+                                    </div>
+                                </div>
+                            ) : (
+                                currentMessages.map((msg, idx) => {
+                                    if (msg.type === "system") {
+                                        return (
+                                            <div key={idx} style={styles.systemPill}>
+                                                {msg.text}
+                                            </div>
+                                        );
+                                    }
+
+                                    const isMe = msg.from === currentUser;
                                     return (
-                                        <div key={idx} style={styles.systemPill}>
-                                            {msg.text}
+                                        <div
+                                            key={idx}
+                                            style={{
+                                                ...styles.bubble,
+                                                alignSelf: isMe ? "flex-end" : "flex-start",
+                                                backgroundColor: isMe ? "#D9FDD3" : "#FFFFFF",
+                                                borderRadius: isMe ? "10px 0px 10px 10px" : "0px 10px 10px 10px",
+                                            }}
+                                        >
+                                            {activeChat === "group" && !isMe && (
+                                                <div style={styles.senderLabel}>{msg.from}</div>
+                                            )}
+                                            <div style={styles.msgText}>{msg.text}</div>
+                                            <div style={styles.msgTime}>{msg.time}</div>
                                         </div>
                                     );
+                                })
+                            )}
+                            <div ref={messagesEndRef} />
+                        </div>
+
+                        <div style={styles.inputBar}>
+                            <input
+                                type="text"
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                onKeyDown={handleKeyDown}
+                                placeholder={
+                                    activeChat === "group"
+                                        ? "Type a message to Team Group..."
+                                        : `Message ${activeChat} privately...`
                                 }
-
-                                const isMe = msg.from === currentUser;
-                                return (
-                                    <div
-                                        key={idx}
-                                        style={{
-                                            ...styles.bubble,
-                                            alignSelf: isMe ? "flex-end" : "flex-start",
-                                            backgroundColor: isMe ? "#D9FDD3" : "#FFFFFF",
-                                            borderRadius: isMe ? "10px 0px 10px 10px" : "0px 10px 10px 10px",
-                                        }}
-                                    >
-                                        {activeChat === "group" && !isMe && (
-                                            <div style={styles.senderLabel}>{msg.from}</div>
-                                        )}
-                                        <div style={styles.msgText}>{msg.text}</div>
-                                        <div style={styles.msgTime}>{msg.time}</div>
-                                    </div>
-                                );
-                            })
-                        )}
-                        <div ref={messagesEndRef} />
+                                style={styles.textInput}
+                            />
+                            <button onClick={sendMsg} style={styles.sendBtn}>
+                                ➤
+                            </button>
+                        </div>
                     </div>
-
-                    <div style={styles.inputBar}>
-                        <input
-                            type="text"
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            placeholder={
-                                activeChat === "group"
-                                    ? "Type a message to Team Group..."
-                                    : `Message ${activeChat} privately...`
-                            }
-                            style={styles.textInput}
-                        />
-                        <button onClick={sendMsg} style={styles.sendBtn}>
-                            ➤
-                        </button>
-                    </div>
-                </div>
+                     )}  
             </div>
         </div>
     );
