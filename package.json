@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node server.js",
     "build": "next build",
-    "start": "node server.js",
+    "start": "NODE_ENV=production node --max-old-space-size=400 server.js",
     "lint": "eslint"
   },
   "dependencies": {
