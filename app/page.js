@@ -380,7 +380,7 @@ export default function WhatsAppClonePage() {
                             </button>
                         </div>
                     </div>
-                     )}  
+                )}
             </div>
         </div>
     );
