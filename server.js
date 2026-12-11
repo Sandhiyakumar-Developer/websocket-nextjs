@@ -29,6 +29,12 @@ app.prepare().then(() => {
     const server = createServer((req, res) => {
         const parsedUrl = parse(req.url || '/', true);
 
+        if (req.method === 'GET' && parsedUrl.pathname === '/api/health') {
+            res.writeHead(200, { 'Content-Type': 'text/plain' });
+            res.end('OK');
+            return;
+        }
+
         if (req.method === 'POST' && parsedUrl.pathname === '/api/login') {
             let body = '';
             req.on('data', (chunk) => (body += chunk.toString()));
