@@ -22,6 +22,17 @@ export default function WhatsAppClonePage() {
     const [isMobile, setIsMobile] = useState(false);
     const [showMobileChat, setShowMobileChat] = useState(false);
 
+    // 1. Mobile-la list screen-la irundha (isMobile && !showMobileChat), current open chat null!
+    useEffect(() => {
+        const currentOpenRoom = isMobile && !showMobileChat ? null : activeChat;
+        activeChatRef.current = currentOpenRoom;
+
+        if (currentOpenRoom) {
+            setUnreadCounts((prev) => ({ ...prev, [currentOpenRoom]: 0 }));
+        }
+    }, [activeChat, isMobile, showMobileChat]);
+
+
     useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
         checkMobile();
