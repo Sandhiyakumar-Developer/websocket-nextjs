@@ -39,7 +39,7 @@ export default function AuthChatPage() {
     useEffect(() => {
         if (!token) return;
         const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-        const ws = new WebSocket(`${protocol}//${window.location.host}/ws?token=${token}`);
+        ws.current = new WebSocket(`${protocol}//${window.location.host}/ws?token=${token}`);
 
         ws.current.onmessage = (event) => {
             setMsgs((prev) => [...prev, event.data]);
