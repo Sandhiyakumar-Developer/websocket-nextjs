@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 
 export default function AuthChatPage() {
-    
+
     const [token, setToken] = useState(null);
     const [currentUser, setCurrentUser] = useState("");
     const [usernameInput, setUsernameInput] = useState("");
@@ -38,7 +38,9 @@ export default function AuthChatPage() {
 
     useEffect(() => {
         if (!token) return;
-        ws.current = new WebSocket(`ws://localhost:3000/ws?token=${token}`);
+        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const ws = new WebSocket(`${protocol}//${window.location.host}/ws?token=${token}`);
+
         ws.current.onmessage = (event) => {
             setMsgs((prev) => [...prev, event.data]);
         };
@@ -49,7 +51,7 @@ export default function AuthChatPage() {
         if (input.trim() !== "" && ws.current) {
             const payload = JSON.stringify({
                 to: recipient,
-                text: input, 
+                text: input,
             });
             ws.current.send(payload);
             setInput("");
@@ -65,12 +67,12 @@ export default function AuthChatPage() {
     const handleLogout = () => {
         ws.current?.close();
         setToken(null);
-        setMsgs([]); 
+        setMsgs([]);
     };
 
     if (!token) {
         return (
-            <div style={{ padding: "40px", fontFamily: "sans-serif", maxWidth: "350px", text:"center" }}>
+            <div style={{ padding: "40px", fontFamily: "sans-serif", maxWidth: "350px", text: "center" }}>
                 <h2>Login to Chat</h2>
                 {/* <p style={{ fontSize: "13px", color: "#555" }}>
                     Test users: <b>arun</b>, <b>priya</b>, or <b>admin</b> (Password: <b>1234</b>)
@@ -100,7 +102,7 @@ export default function AuthChatPage() {
                     </button>
                 </form>
 
-                
+
             </div>
         );
     }
